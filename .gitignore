@@ -14,3 +14,8 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Local-only files (excluded from GitHub)
+RUN.md
+presentation_script.txt
+biomedBERT.ipynb

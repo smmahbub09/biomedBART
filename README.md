@@ -42,10 +42,7 @@ Project-NLP-Medical-Text_Classifier/
 │   ├── index.html           # Single-page UI layout
 │   ├── style.css            # Dark medical theme styling
 │   └── app.js               # Vanilla JS API client, confidence ring & SHAP renderer
-├── biomedBERT.ipynb         # Model training, evaluation & HuggingFace Hub upload notebook
-├── DEPLOY.md                # Cloud deployment guide (Render + Hugging Face Spaces)
-├── RUN.md                   # Quick run & ngrok tunneling notes
-└── presentation_script.txt  # Project walkthrough / presentation script
+└── DEPLOY.md                # Cloud deployment guide (Render + Hugging Face Spaces)
 ```
 
 ---
@@ -138,4 +135,4 @@ Accepts the same JSON body as `/predict` and returns the prediction along with t
 
 ## Deployment
 
-See [DEPLOY.md](DEPLOY.md) for step-by-step instructions on deploying the FastAPI backend to **Render** (Docker) and the static frontend to **Hugging Face Spaces**, or [RUN.md](RUN.md) for quick public sharing with **ngrok**.
+See [DEPLOY.md](DEPLOY.md) for step-by-step instructions on deploying the FastAPI backend to **Render** (Docker) and the static frontend to **Hugging Face Spaces**.
