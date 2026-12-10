@@ -16,7 +16,7 @@ from transformers import AutoTokenizer, AutoModelForSequenceClassification
 # Constants
 # ──────────────────────────────────────────────────────────────────────────────
 
-REPO_ID = "mahbub-09/pubmed-biomedbert-classifier"
+REPO_ID = "smmahbub09/pubmed-biomedbert-classifier"
 MAX_LENGTH = 128
 
 LABEL_NAMES = [

@@ -16,7 +16,7 @@ Browser
             /predict · /explain · /health
                 │
                 └── pulls model weights from HuggingFace Hub at startup
-                    mahbub-09/pubmed-biomedbert-classifier  (~440 MB)
+                    smmahbub09/pubmed-biomedbert-classifier  (~440 MB)
 ```
 
 ---

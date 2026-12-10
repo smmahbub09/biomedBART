@@ -1,7 +1,7 @@
 # BiomedBERT Medical Text Classifier
 
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![HuggingFace](https://img.shields.io/badge/Model-HuggingFace%20Hub-FFD21E?style=flat-square&logo=huggingface&logoColor=black)](https://huggingface.co/mahbub-09/pubmed-biomedbert-classifier)
+[![HuggingFace](https://img.shields.io/badge/Model-HuggingFace%20Hub-FFD21E?style=flat-square&logo=huggingface&logoColor=black)](https://huggingface.co/smmahbub09/pubmed-biomedbert-classifier)
 [![PyTorch](https://img.shields.io/badge/Framework-PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![SHAP](https://img.shields.io/badge/Explainability-SHAP-6C63FF?style=flat-square)](https://shap.readthedocs.io/)
 
@@ -11,7 +11,7 @@ An end-to-end NLP web application that classifies sentences from **PubMed Random
 
 ## Features
 
-- **Domain-Specific Classification:** Built on [`microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract`](https://huggingface.co/microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract), fine-tuned on **PubMed RCT 30k** and hosted at [`mahbub-09/pubmed-biomedbert-classifier`](https://huggingface.co/mahbub-09/pubmed-biomedbert-classifier).
+- **Domain-Specific Classification:** Built on [`microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract`](https://huggingface.co/microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract), fine-tuned on **PubMed RCT 30k** and hosted at [`smmahbub09/pubmed-biomedbert-classifier`](https://huggingface.co/smmahbub09/pubmed-biomedbert-classifier).
 - **Interactive Web UI:** Dark-themed single-page interface featuring an animated confidence ring, sorted class probability bars, a built-in example sentence cycler (**Random**), and `Ctrl/Cmd + Enter` shortcut support.
 - **SHAP Explainability Layer:** Optional token-level attribution (`Explain with SHAP`) showing which words push the prediction toward (green) or away from (red) the predicted class, plus a table of the top 10 most influential tokens.
 - **Single-Origin Serving:** FastAPI serves both the REST API and the static frontend from the same origin, making local development and tunneling (e.g., ngrok) seamless.
