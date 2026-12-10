@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BiomedBERT — Medical Abstract Classifier</title>
+  <meta name="description"
+    content="Classify PubMed abstract sentences into background, objective, methods, results, or conclusions using BiomedBERT. Optionally get token-level SHAP explanations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ─── Hero ─────────────────────────────────────────────────────────────── -->
+  <header class="hero">
+    <div class="hero__glow hero__glow--1"></div>
+    <div class="hero__glow hero__glow--2"></div>
+    <div class="hero__inner">
+      <div class="hero__badge">NLP · BiomedBERT · SHAP</div>
+      <h1 class="hero__title">Medical Abstract<br /><span class="hero__title--accent">Sentence Classifier</span></h1>
+      <p class="hero__subtitle">
+        Classify PubMed abstract sentences into structured rhetorical roles using
+        a fine-tuned BiomedBERT model. Enable SHAP for token-level explanations.
+      </p>
+    </div>
+  </header>
+
+  <!-- ─── Main content ──────────────────────────────────────────────────────── -->
+  <main class="container">
+
+    <!-- Input card -->
+    <section class="card input-card" aria-label="Input">
+      <div class="card__header">
+        <span class="card__icon">✏️</span>
+        <h2 class="card__title">Enter a sentence</h2>
+      </div>
+
+      <textarea
+        id="input-text"
+        class="input-textarea"
+        rows="5"
+        placeholder="Paste a sentence from a PubMed abstract, e.g. &quot;Hydroxychloroquine had no efficacy in patients with anti-SSA autoantibodies.&quot;"
+        aria-label="Medical sentence input"
+      ></textarea>
+
+      <div class="input-controls">
+        <label class="toggle-label" for="shap-toggle" id="shap-toggle-label">
+          <input type="checkbox" id="shap-toggle" class="toggle-checkbox" />
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+          </span>
+          <span class="toggle-text">Explain with SHAP
+            <span class="toggle-hint">(slower — ~10–30 s)</span>
+          </span>
+        </label>
+
+        <button id="random-btn" class="btn btn--secondary" aria-label="Fill textarea with a random example sentence">
+          <span class="btn__icon">🎲</span>
+          <span class="btn__text">Random</span>
+        </button>
+
+        <button id="classify-btn" class="btn btn--primary" aria-label="Classify sentence">
+          <span class="btn__text">Classify</span>
+          <span class="btn__icon">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Loading state -->
+    <div id="loading-section" class="loading-section hidden" aria-live="polite" aria-busy="true">
+      <div class="spinner"></div>
+      <p id="loading-msg" class="loading-msg">Running inference…</p>
+    </div>
+
+    <!-- Error state -->
+    <div id="error-section" class="error-section hidden" role="alert">
+      <span class="error-icon">⚠️</span>
+      <span id="error-msg" class="error-msg"></span>
+    </div>
+
+    <!-- Results -->
+    <section id="results-section" class="results-section hidden" aria-label="Prediction results">
+
+      <!-- Prediction hero card -->
+      <div class="card prediction-card">
+        <div class="prediction-card__top">
+          <div>
+            <p class="prediction-card__eyebrow">Predicted Class</p>
+            <h2 id="pred-label" class="prediction-card__label"></h2>
+          </div>
+          <div class="confidence-ring" aria-label="Confidence">
+            <svg class="confidence-ring__svg" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="confidence-ring__track" cx="60" cy="60" r="50" />
+              <circle id="conf-arc" class="confidence-ring__arc" cx="60" cy="60" r="50" />
+            </svg>
+            <div class="confidence-ring__label">
+              <span id="conf-pct" class="confidence-ring__pct"></span>
+              <span class="confidence-ring__unit">conf.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Probability bars card -->
+      <div class="card">
+        <div class="card__header">
+          <span class="card__icon">📊</span>
+          <h2 class="card__title">Class Probabilities</h2>
+        </div>
+        <div id="prob-bars" class="prob-bars" role="list" aria-label="Class probability breakdown"></div>
+      </div>
+
+      <!-- SHAP explanation card (shown only when checkbox was ticked) -->
+      <div id="shap-card" class="card shap-card hidden">
+        <div class="card__header">
+          <span class="card__icon">🔍</span>
+          <h2 class="card__title">SHAP Explanation</h2>
+          <span class="shap-subtitle">Tokens are colour-coded by their contribution to the predicted class.</span>
+        </div>
+
+        <!-- Loading indicator for SHAP -->
+        <div id="shap-loading" class="shap-loading hidden">
+          <div class="spinner spinner--sm"></div>
+          <p>Computing SHAP values… this may take up to 30 s</p>
+        </div>
+
+        <!-- Highlighted text -->
+        <div id="shap-text" class="shap-text" aria-label="SHAP highlighted text"></div>
+
+        <!-- Legend -->
+        <div class="shap-legend">
+          <span class="shap-legend__item shap-legend__item--positive">■ Supports prediction</span>
+          <span class="shap-legend__item shap-legend__item--negative">■ Opposes prediction</span>
+        </div>
+
+        <!-- Top tokens table -->
+        <div id="shap-table-container" class="shap-table-container">
+          <h3 class="shap-table__title">Most Influential Tokens</h3>
+          <table class="shap-table" aria-label="Top SHAP tokens">
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>SHAP Value</th>
+                <th>Direction</th>
+              </tr>
+            </thead>
+            <tbody id="shap-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ─── Footer ────────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <p>
+      Model:
+      <a href="https://huggingface.co/mahbub-09/pubmed-biomedbert-classifier"
+         target="_blank" rel="noopener noreferrer"
+         class="footer__link">mahbub-09/pubmed-biomedbert-classifier</a>
+      · Base:
+      <a href="https://huggingface.co/microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract"
+         target="_blank" rel="noopener noreferrer"
+         class="footer__link">BiomedNLP-BiomedBERT-base-uncased-abstract</a>
+      · Dataset: PubMed RCT 30k
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

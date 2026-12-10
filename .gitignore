@@ -1,0 +1,16 @@
+# Python / Virtualenv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Environment & Secrets
+.env
+.env.*
+
+# macOS
+.DS_Store

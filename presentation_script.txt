@@ -1,0 +1,88 @@
+============================================================
+  BiomedBERT Medical Text Classifier — 1.5 Min Presentation
+============================================================
+
+[0:00 - 0:15]  OPENING (What & Why)
+-------------------------------------
+"This is a Medical Abstract Sentence Classifier. It takes a single
+sentence from a PubMed research abstract and tells you what rhetorical
+role it plays — is it Background? Objective? Methods? Results? Or
+Conclusions? This matters because NLP pipelines that understand medical
+literature structure can power evidence extraction, literature review
+automation, and clinical AI."
+
+
+[0:15 - 0:30]  model.py — The Brain
+--------------------------------------
+"The core intelligence lives in model.py. It loads a fine-tuned
+BiomedBERT model — mahbub-09/pubmed-biomedbert-classifier — from
+HuggingFace Hub. I use a singleton pattern: the model loads once at
+startup, cached in memory, and reused for every request. It classifies
+into 5 labels and returns softmax probabilities for each class."
+
+Key things to point at:
+  - REPO_ID           -> your own HuggingFace model
+  - load_model()      -> runs once at startup
+  - predict_single()  -> returns label + confidence + all 5 probabilities
+
+
+[0:30 - 0:50]  main.py — The API
+-----------------------------------
+"main.py is the FastAPI server. It exposes three endpoints:
+  /health   -> liveness check
+  /predict  -> fast classification
+  /explain  -> the star feature — runs SHAP to give you per-token
+               attribution. Green tokens push the model toward the
+               predicted class; red tokens push against it.
+The model loads via the FastAPI lifespan hook so it's warm on the
+very first request."
+
+Key things to point at:
+  - lifespan -> load_model() on startup
+  - POST /predict -> returns label + confidence
+  - POST /explain -> SHAP Explainer wrapping predict_proba
+
+
+[0:50 - 1:00]  requirements.txt — The Stack
+---------------------------------------------
+"The entire backend is just 6 dependencies:
+  fastapi, uvicorn, transformers, torch, shap, numpy
+That's it — deliberately minimal."
+
+
+[1:00 - 1:25]  Frontend (index.html + app.js) — What Users See
+----------------------------------------------------------------
+"The frontend is pure HTML/CSS/JS — no framework. You type or hit
+the Random button to load an example sentence. Hit Classify — app.js
+POSTs to /predict and renders an animated SVG confidence ring plus
+probability bars for all 5 classes. Toggle the SHAP switch and it
+POSTs to /explain, then colour-codes every token in the sentence and
+shows a top-10 influential tokens table. The backend serves the
+frontend itself via FastAPI's StaticFiles mount — one process, no
+separate server needed."
+
+Live demo steps:
+  1. Hit Random   -> show example sentence
+  2. Hit Classify -> watch confidence ring animate
+  3. Enable SHAP  -> show green/red token highlights
+
+
+[1:25 - 1:30]  CLOSING
+------------------------
+"The model is hosted on HuggingFace, the app runs with one command
+via Uvicorn, and we're exposing it publicly right now via ngrok.
+Questions?"
+
+
+============================================================
+  QUICK CHEAT SHEET
+============================================================
+
+  0:15  model.py          Singleton BiomedBERT loader + inference
+  0:30  main.py           FastAPI: /predict + /explain (SHAP)
+  0:50  requirements.txt  6 deps only
+  1:00  frontend/         Vanilla JS -> confidence ring + SHAP highlights
+
+TIP: Classify one sentence WITH SHAP ON during the demo — that fires
+both endpoints and is the most impressive moment.
+============================================================
